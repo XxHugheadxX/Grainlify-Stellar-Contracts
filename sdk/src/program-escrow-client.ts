@@ -86,13 +86,23 @@ export interface HealthStatus {
   contract_version: string;
 }
 
-/** Aggregated monitoring analytics returned by get_monitoring_analytics(). */
+/**
+ * Aggregated monitoring analytics returned by get_monitoring_analytics().
+ * Mirrors program-escrow's `monitoring::Analytics` struct exactly.
+ */
 export interface ProgramAnalytics {
-  total_locked: bigint;
-  total_released: bigint;
-  total_payouts: number;
-  active_programs: number;
-  operation_count: number;
+  /** Total number of tracked contract operations (u64 on-chain). */
+  operation_count: bigint;
+  /** Count of distinct users that have interacted with the contract (u64 on-chain). */
+  unique_users: bigint;
+  /** Total number of operations that resulted in an error (u64 on-chain). */
+  error_count: bigint;
+  /**
+   * Error rate in basis points (0-10000), computed on-chain as
+   * `(error_count * 10000) / operation_count` using truncating integer
+   * division — e.g. 1 error in 3 operations reports 3333, not 3334.
+   */
+  error_rate: number;
 }
 
 /** Lifecycle status of a dispute. */

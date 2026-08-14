@@ -232,11 +232,32 @@ describe('ProgramEscrowClient', () => {
       expect(result).toEqual(health);
     });
 
-    it('getMonitoringAnalytics returns the contract result', async () => {
-      const analytics = { total_locked: 0n, total_released: 0n, total_payouts: 0, active_programs: 0, operation_count: 0 };
+    it('getMonitoringAnalytics returns the real monitoring::Analytics shape', async () => {
+      // 3 errors / 42 ops => 714 bps, not 715: matches the truncating integer
+      // division documented in program-escrow's monitoring::get_analytics.
+      const analytics = {
+        operation_count: 42n,
+        unique_users: 7n,
+        error_count: 3n,
+        error_rate: 714,
+      };
       mockInvoke(analytics);
+
       const result = await client.getMonitoringAnalytics();
+
       expect(result).toEqual(analytics);
+      expect(typeof result.operation_count).toBe('bigint');
+      expect(typeof result.unique_users).toBe('bigint');
+      expect(typeof result.error_count).toBe('bigint');
+      expect(typeof result.error_rate).toBe('number');
+
+      // Guard against regressing to the fictitious fields this interface
+      // used to declare (total_locked/total_released/total_payouts/active_programs
+      // do not exist on monitoring::Analytics).
+      expect(result).not.toHaveProperty('total_locked');
+      expect(result).not.toHaveProperty('total_released');
+      expect(result).not.toHaveProperty('total_payouts');
+      expect(result).not.toHaveProperty('active_programs');
     });
   });
 });
