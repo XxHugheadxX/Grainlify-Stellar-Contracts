@@ -415,8 +415,10 @@ pub enum Error {
     PendingClaimExists = 24,
     /// Returned when a governance proposal is missing, unapproved, delayed, rejected, or already executed
     GovernanceProposalNotExecutable = 25,
-    /// Returned when a release requires multisig approval but insufficient approvals have been collected
-    ApprovalRequired = 26,
+    /// Returned when a release requires multisig approval but insufficient approvals have been collected.
+    /// 31 because 26 already belongs to UpgradeNotApproved (mapped as such in the
+    /// SDK's BOUNTY_ESCROW_ERROR_MAP) and 27-30 are taken by the variants below.
+    ApprovalRequired = 31,
     /// The requested WASM hash has no executed, post-delay governance
     /// proposal approving it (or no governance contract is configured at
     /// all — upgrades fail closed, they are never permitted by default).
